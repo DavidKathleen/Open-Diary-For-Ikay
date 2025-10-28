@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Open Diary for Ikay 💌</title>
+  <link rel="shortcut icon" href="Logo.png" type="image/png" />
+  <link href="https://fonts.googleapis.com/css2?family=Handlee&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      background: #fff0f5;
+      font-family: 'Handlee', cursive;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      font-size: 2.8em;
+      color: #e75480;
+      margin-bottom: 30px;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(2, auto);   
+      gap: 20px;
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .envelope {
+      background-color: #fff;
+      border: 2px solid #e75480;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .envelope:hover {
+      transform: translateY(-8px) scale(1.05);
+      box-shadow: 0 10px 25px rgba(231, 84, 128, 0.3);
+    }
+
+    .envelope::before {
+      content: "\2709";
+      font-size: 2em;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+      100% { transform: translateY(0); }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 10;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0, 0, 0, 0.7);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 14px;
+      max-width: 600px;
+      width: 90%;
+      text-align: left;
+      position: relative;
+      animation: popup 0.4s ease-out;
+    }
+
+    @keyframes popup {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 1.2em;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .close:hover {
+      color: #e75480;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 1.5em;
+      animation: floatUp 2s ease-in-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-100px); }
+    }
+
+    .footer {
+      margin-top: 60px;
+      color: #aaa;
+      font-size: 0.9em;
+    }
+
+    .scroll-container {
+      position: fixed;
+      bottom: 10px;
+      width: 100%;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .animated-characters {
+      display: flex;
+      align-items: center;
+      animation: scrollCharacters 4s linear infinite;
+      width: max-content;
+    }
+
+    .animated-characters img {
+      width: 100px;
+      height: auto;
+      margin-right: 10px;
+    }
+
+    @keyframes scrollCharacters {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .music-controls {
+      margin-bottom: 30px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .music-controls button {
+      background-color: #e75480;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      font-size: 1em;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .music-controls button:hover {
+      background-color: #d43c6b;
+    }
+
+  </style>
+</head>
+<body>
+  <h1>Open Diary for Ikay 💌</h1>
+
+  <div class="music-controls">
+    <button onclick="playMusic()">Play Music</button>
+    <button onclick="pauseMusic()">Pause</button>
+    <button onclick="stopMusic()">Stop</button>
+  </div>
+
+  <audio id="bgMusic" loop>
+    <source src="nothing.mp3" type="audio/mpeg" />
+    Your browser does not support the audio element.
+  </audio>
+
+  <div class="calendar">
+    <div class="envelope" onclick="openLetter(0, this)">A Letter for the Days Nothing Feels Right</div>
+    <div class="envelope" onclick="openLetter(1, this)">A Letter for the Days You're Hard on Yourself</div>
+    <div class="envelope" onclick="openLetter(2, this)">A Letter for the Days You Wish I Were Beside You</div>
+    <div class="envelope" onclick="openLetter(3, this)">A Letter for the Days You Need to Feel Held</div>
+    <div class="envelope" onclick="openLetter(4, this)">A Letter for the Days You Feel Unloved</div>
+    <div class="envelope" onclick="openLetter(5, this)">Why i Wrote This Instead of Just Saying It</div>
+    <div class="envelope" onclick="openLetter(6, this)">Why You're Home to Me</div>
+    <div class="envelope" onclick="openLetter(7, this)">What I want our love to teach the world</div>
+    <div class="envelope" onclick="openLetter(8, this)">What I hope for Us in five years</div>
+    <div class="envelope" onclick="openLetter(9, this)">If I Had Only One More Letter to Give You</div>
+  </div>
+
+
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <div id="letterContent"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    This diary may not hold all the words I feel, but I hope each entry reminds you how much you're loved. With love from your Litol Pun ♥
+  </div>
+
+  <div class="scroll-container">
+    <div class="animated-characters">
+      <img src="patricksea.gif" alt="Patrick" />
+      <img src="spongebob.gif" alt="SpongeBob" />
+      <img src="1.gif" alt="Patrick and SpongeBob" />
+      <img src="2.gif" alt="Patrick and SpongeBob" />
+      <img src="123.gif" alt="SpongeBob" />
+      <img src="patrick2.gif" alt="Patrick" />
+      <img src="squidwardgif.gif" alt="Squidward" />
+      <img src="sandy.gif" alt="Sandy" />
+      <img src="squidwardd.gif" alt="Squidward" />
+      <img src="patricksea.gif" alt="Patrick" />
+      <img src="spongebob.gif" alt="SpongeBob" />
+      <img src="1.gif" alt="Patrick and SpongeBob" />
+      <img src="2.gif" alt="Patrick and SpongeBob" />
+      <img src="123.gif" alt="SpongeBob" />
+      <img src="patrick2.gif" alt="Patrick" />
+      <img src="squidwardgif.gif" alt="Squidward" />
+      <img src="sandy.gif" alt="Sandy" />
+      <img src="squidwardd.gif" alt="Squidward" />
+    </div>
+  </div>
+
+  <script>
+    const letters = [ 
+      "Some days don't break gently. They crash and everything that usually makes sense suddenly doesnt. You wake up already tired, your heart too quiet, your thoughts too loud. When the world feels crooked, when your chest feels heavy for reasons you can;'t name. It's okay. You dont need to force yourself to smile, You dont need to have all of the answers , you dont even need to move. Just breathe. sit with stillness. Let the storm pass through you without needing to stop it. And always remember this, you are still loved, especially by me. You're still loved even when you're quiet, even when you feel broken, even when nothing feels right. You are. no matter how many wrong days you have, you still so right to me.",
+      "When the voice in your head grows sharp, when it tells you that you're not enough, not doing enough, not being enough, i hope you remember me this... Love, you are more than the things you didn't finish. You are more than the mistakes you replay. You are more than tired moments, your quiet sadness, your self doubt. You dont have to be perfect to be worthy. You don't need to be strong to be loved. Even on the days you feel like a mess, you are a masterpeice in progress. Even when you dont see it, you are showing up. growing quietly and carrying more than anyone knows. So please, be gentle with yourself. The way you would be with someone you love. Becauseee i love you, my ikay. And I see someone trying so hard eveb when no one's watching and that is more than enough. You are doing better than you think. So give yourself grace. Give yourself room and when you forget how, i'll remind you.",
+      "For the days when the room feels a little colder, when my name lingers longer in your mind and the space bseide you feels too empty, i want you to know that I feel it too. The empty spaces, the moments where nothing fills the silence quite like your voice. The kind of missing that doesnt get softer, only more familiar. But even now, from here, im with you, love. In the way i think of you when i wake, in the way i whisper good night to you through screen, hoping somehow you feel it. I wish i could be beside you right now. To sit in the quiet with you, to hold your hand without needing a reason, to make everything feel just a little lighter. I know the days feel longer without me, and i hate that i cant reach across the distance and pull you close when you need it most. This distance is not forever, its just a stretch of time we're both brave enough to walk through, together. And love doesnt wait for planes or time zones. Mine is already there hehe wrapped around you as steady and present as the sky above us both. Until i can hold you again, let these words be my arms. Let this page be a place where we meet, in between missing and loving. Im closer than you think.",
+      "If today feels heavy, if you're tired for no reason, for the days when you're holding yourself together by a thread, when the world feels to much and loud, i want you to pause right here, with me. if I could be there, id sit beside you without needing you to speak. Id rest your head on my chest and let you fall apart if that what you needed. If i could, id pull you into me right now and let your shoulders drop, let your thoughts rest, let your breath slow agianst mine. You've been carrying so much more than you let others see. And i wish I could reach through the distnce and take your hand and hold you until the weight softened. But for now, love. Let this be that place. This letter. These words. Let them hold you where i physically cant. Love, I just want you to know that... You are not alone, not in this moment, not in this ache and feel how loved you are. Let yourself soften. Let go. i'll hold it for you eveb from here. Because love doenst need to be close to be felt. And you dont need to be near to be held. you are still deeply loved in every version of yourself.",
+      "There may come a day when you wake up and feel like a shadow of yourself. When you look in the mirror and don't recognize the reflection. When everything that makes you feels quiet, distant or forgotten. if that day comes... come here. Sit with these words. Let them remind you of what the world may forgot to say. You are not hard to love. You are not 'too much' or 'not enough.' You are not invisible. I know how your mind can be, how it can play tricks on you when you're tired, when youre overwhelmed, when you feel like you're giving so much and receiving so little. But hear me now, ikay... You are the kind of peson people quietly thank the universe for. The kind of soul that leaves imprints just by existing. You don't need to be smiling to be worthy. You don't need to feel bright to still be light. On the days when you dont feel seen, I see you. When you can't love yourself, i will hold that love for you until you can reach for it again. There is no version of you, not the quiet one, not the distant one, not the broken one, that could ever make me stop loving you. So rest, my love. Let the world wait. Let yourself fall apart if you need to. You're allowed. And when you're ready, i'll be here, arms open, heart steady, reminding you that even when you feel lost, you've never stopped being mine. So if today feels too heavy, let me carry you for a while. Close your eyes, rest your mind and come back when you're ready. I'll still be here. ",
+      "I didn't write this because I couldn't say it. I wrote it becayse I don't know where to stop. Talking about you, about us, about how your smiles fits into my favorite memories. Loving you keeps growing, spilling over the edges of my words. So her i am, spilling it onto this type of letter. Because i want you to hold this like you hold my heart. Gently and with both hands. There's a quiet ache in my chest every time I look at you, not because it hurts but because I cant believe i get to love you this deeply. And maybe words will never be enough. But this is me trying because you're worth every attempt to be understood. So wrote them down for the moments you forget how loved you are, for the days when you wonder if i still see you the way i used to. I do, love. Even more. You are everything I never knew i needed, and everything i'll never stop choosing.",
+      "You are the quiet I didnt know i was searching for. The stillness in the middle of all my noise. With you, I dont have to be strong. I dont have to hide the cracks. You never asked me to be perfect and asked for more. You've seen me in pieces and somehow, you loved me more gently because of them. You made room for all the parts of me i thought were too much, too hevy, too quiet, too distant. Home has never been a place for me. It's never been defined by walls or an address or a lcoation on a map. Home, for ne, has always been a feeling, and you are taht feeling, over and over again. You are home. My home. My love. You're home because when I'm around you, i don't have to perform. I don't have to shrink or stretch myself to be loved. I just am and you stay. You're home because with you, i dont feel the need to be more or less, i just feel enough. You see the parts i hide from the world and you never flinch. Your presence softens the hard edges of life, even your silence feels like safety. When I'm wtih you, the world doesnt feel loud, it feels still, it feels right. So love... You are not just someone i love, you are where my soul rests. You are my home.",
+      "I want our love to show that softness is not weakness, that you can be strong and still chosse tenderness every single day. That real love isn't loud or perfect, but steady and kind and true and consistent. I wamt out love to remind the world that patience is powerful, and that forgiveness isn't giving up, it's holding on, even when it's hard. I want people to see the way we look at each other and realize that love doesn't fade when it's real, it just grows quieter, deeper, and brave. I want our love to teach that being known truly, full, vulnerably known... is worthy every fear, every wall you have to take down to get there. That love is not the grand gesture, but the consistent choice to stay, to listen, to believe in someone more than they believe in themselves on the hard days. And above all, i want our love to show the world taht soulmates aren't found, they're chosen everyday by two people who refuse to let go. If the world is watching, let it learn from how I love you. Because there is nothing gentle about how i deeplt care and nothing more radical than making a home in someone's heart and calling it forever.",
+      "Five years from now, I hope we still reach for each other hands in quiet rooms, not because we need to but because we want to. I hope laughter still lives in the spaces between us, even after hard days, even through silence. I hope we're still learning new things about each other. I hope we've built something soft but strong, a life that feels like exhale. I hope we still fight for us, gently. that we speak to each other wiht patience, curiosity instead of assumption, with love instead of pride. I hope we still laugh until our sides ache over things no one else would find funny. I hope we've grown, not just older, but deeper. That the roots we're planting now have only spread wider, holding us steady in every storm we face. Maybe we'll live in a little apartment in samal, or maybe a home with windows that catch the morning light. Maybe we'll have a another cat aside from Leo, or travel the world, or stay exactly where we are, or have our own gaming set ups next to each other, because when i'm with you, the 'where' doesnt matter. And above all, I hope we look at each other one day, five years from now, ten, twenty, thirty, and still feel what we feel now. That love isn't just a word we say, it's the life we built, one day at a time, together.",
+      "I wouldn't waste time on grand metaphors, because the truth of you doesnt need decoration. You have been the softest part of my life, not because you made it easy, but because you made it worth it. You showed me that love doesnt always arrive with fireworks, sometimes its a slow buring light that never ask for attention, only to be truysted. If this were my last letter, id want you to know that you are my favorite version of time hehe. I replay you in memories. I ache for you in distance. i hope for you in future tenses. Id remind you that even if im not next to you when you read this, in body, in voice, or in touch, im still there. In the way you tilt your head you're thinking. In the space between songs you love. In the silence that feels strangely full. And if words could strech across time, I'd write only one more thing... You were it. You were the one. And loving you will always be the truest thing ive ever done. I love you, love. Always. In all ways."
+    ];
+
+    function openLetter(index, element) {
+      document.getElementById("letterContent").textContent = letters[index];
+      document.getElementById("modal").style.display = "flex";
+      createFloatingHearts(element);
+    }
+
+    function closeModal() {
+      document.getElementById("modal").style.display = "none";
+    }
+
+    function createFloatingHearts(element) {
+      for (let i = 0; i < 3; i++) {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.style.left = `${element.offsetLeft + 30 + i * 20}px`;
+        heart.style.top = `${element.offsetTop + 10}px`;
+        heart.textContent = "💖"; 
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 2000);
+      }
+    }
+
+    const music = document.getElementById("bgMusic");
+
+    function playMusic() {
+      music.play();
+    }
+
+    function pauseMusic() {
+      music.pause();
+    }
+
+    function stopMusic() {
+      music.pause();
+      music.currentTime = 0;
+    }
+  </script>
+</body>
+</html>
+
+<!--if ever u see this code, love, i just want you to know that i love you so much. Please always take care of yourself. Mwah-->
